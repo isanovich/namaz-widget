@@ -1,0 +1,2 @@
+# LF everywhere: build.sh runs under bash on GitHub, and files go to GitHub as they are here
+* text=auto eol=lf

@@ -1,0 +1,38 @@
+name: build
+# Copy of .github/workflows/build.yml of the GitHub repository (the repository holds the contents of clock/android).
+# Every push to main is built: a broken build shows up as a red run. A release is made only when the version in
+# AndroidManifest.xml is new (no tag v<versionName> yet) and the signing key secret is set; "Обновить" in the app
+# reads version.json of the latest release.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -di > "$RUNNER_TEMP/namaz.p12"; fi
+      - name: Build
+        env:
+          KEYSTORE: ${{ runner.temp }}/namaz.p12
+        run: bash build.sh
+      - name: Publish
+        if: hashFiles('build/out/namaz.apk') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(cat build/out/version.txt)"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "::notice title=release::$tag already exists: built and checked, nothing published (raise the version to release)"
+            exit 0
+          fi
+          gh release create "$tag" build/out/namaz.apk build/out/version.json --title "$tag" --notes "build ${{ github.run_number }}" --latest
+          echo "::notice title=release::$tag"
