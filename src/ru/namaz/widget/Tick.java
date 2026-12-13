@@ -6,14 +6,24 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.SystemClock;
 
 /**
  * Redraws the widgets: at our alarm (the next change of the picture), at a tap on a widget, after a restart and
  * an app update (alarms are gone then), and when the clock or the time zone changes (the countdown would be wrong).
  */
 public final class Tick extends BroadcastReceiver {
+    /** When a tap last redrew the widgets (elapsedRealtime). */
+    private static long lastTap;
+
     @Override
     public void onReceive(Context c, Intent i) {
+        if (Render.REFRESH.equals(i.getAction())) {
+            // a burst of taps: one redraw is enough (0.1.0 froze the countdown after quick repeated taps)
+            long now = SystemClock.elapsedRealtime();
+            if (now - lastTap < 2000) return;
+            lastTap = now;
+        }
         Render.all(c);
     }
 

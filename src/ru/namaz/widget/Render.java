@@ -276,11 +276,15 @@ final class Render {
             v.setViewVisibility(R.id.word, View.VISIBLE);
         } else {
             long base = SystemClock.elapsedRealtime() + (s.until - System.currentTimeMillis()) + 999;
-            v.setChronometer(R.id.cd, base, null, true);
-            v.setChronometerCountDown(R.id.cd, true);
-            v.setTextColor(R.id.cd, accent);
-            v.setViewVisibility(R.id.cd, View.VISIBLE);
             v.setViewVisibility(R.id.word, View.GONE);
+            v.setViewVisibility(R.id.cd, View.VISIBLE);
+            v.setTextColor(R.id.cd, accent);
+            v.setChronometerCountDown(R.id.cd, true);
+            // Stop, then start: every update restarts the ticking from scratch. 0.1.0 froze after quick repeated
+            // taps on 4x2 (cause not confirmed); a launcher that reuses the view may keep a chronometer that counts
+            // itself running but has lost its one-second tick, and a plain "start" does nothing to such a one.
+            v.setChronometer(R.id.cd, base, null, false);
+            v.setChronometer(R.id.cd, base, null, true);
         }
     }
 
