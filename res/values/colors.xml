@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget colours. This file holds the light theme; a colour that values-night overrides is "themed":
+     tools/make_themes.mjs writes fixed copies name_d / name_l of it and of everything that uses it.
+     Colours not in values-night are the same in both themes. Taken from "Виджет намазы - редизайн.html". -->
+<resources>
+    <color name="w_bg">#FFFFFF</color>
+    <color name="w_line">#1F162238</color>
+    <color name="w_text">#141C2A</color>
+    <color name="w_text2">#55606F</color>
+    <color name="w_text3">#7A8493</color>
+    <color name="tile_top">#F2F5FA</color>
+    <color name="tile_bot">#F2F5FA</color>
+    <!-- text of "waiting for the azan" (green) and "waiting for the iqamah" (orange) -->
+    <color name="az_text">#087F5B</color>
+    <color name="iq_text">#9A5A00</color>
+    <!-- the green frame of the widget during "ИКАМАТ" / "АЗАН" -->
+    <color name="ok_line">#990B8F22</color>
+
+    <!-- the same in both themes -->
+    <color name="az">#10B981</color>
+    <color name="az_glow">#4210B981</color>
+    <color name="az_glow0">#0010B981</color>
+    <color name="az_tint">#2410B981</color>
+    <color name="az_row">#2910B981</color>
+    <color name="az_chip">#3310B981</color>
+    <color name="az_edge">#8010B981</color>
+    <color name="az_top">#3AD6A0</color>
+    <color name="az_bot">#12B981</color>
+    <color name="iq_glow">#42F98016</color>
+    <color name="iq_glow0">#00F98016</color>
+    <color name="iq_tint">#24F98016</color>
+    <color name="iq_row">#29F98016</color>
+    <color name="iq_edge">#80F98016</color>
+    <color name="iq_top">#FFAD42</color>
+    <color name="iq_bot">#F98016</color>
+    <color name="ok_top">#179A5E</color>
+    <color name="ok_bot">#0D8049</color>
+    <color name="ok_badge">#38FFFFFF</color>
+    <color name="white">#FFFFFF</color>
+</resources>

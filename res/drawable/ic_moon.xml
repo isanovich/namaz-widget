@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Isha: crescent (24x24, white lines; from the redesign mockup) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#4DFFFFFF" android:pathData="M19.2 13.8A7.7 7.7 0 1 1 10.2 4.8a6.1 6.1 0 0 0 9 9z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M19.2 13.8A7.7 7.7 0 1 1 10.2 4.8a6.1 6.1 0 0 0 9 9zM17.8 3.2v3.4M16.1 4.9h3.4" />
+</vector>

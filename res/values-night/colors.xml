@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark theme of the widget: every colour here must also be in values/colors.xml (make_themes.mjs checks it). -->
+<resources>
+    <color name="w_bg">#10151C</color>
+    <color name="w_line">#17FFFFFF</color>
+    <color name="w_text">#EEF1F5</color>
+    <color name="w_text2">#9AA4B2</color>
+    <color name="w_text3">#6B7584</color>
+    <color name="tile_top">#13FFFFFF</color>
+    <color name="tile_bot">#08FFFFFF</color>
+    <color name="az_text">#3AD6A0</color>
+    <color name="iq_text">#FFAD42</color>
+    <color name="ok_line">#992EE65C</color>
+</resources>

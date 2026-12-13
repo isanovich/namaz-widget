@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fajr: dawn (24x24, white lines; from the redesign mockup) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#4DFFFFFF" android:pathData="M8.4 18.5a3.6 3.6 0 0 1 7.2 0z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M3 18.5h18M8.4 18.5a3.6 3.6 0 0 1 7.2 0M12 12.2v-1.6M6.9 13.6l1.2 1.2M17.1 13.6l-1.2 1.2M18.2 3.4v3.6M16.4 5.2H20M6.2 5.6V8M5 6.8h2.4" />
+</vector>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Время намазов</string>
+    <string name="w42_label">Намазы — основной</string>
+    <string name="w43_label">Намазы — расписание дня</string>
+    <string name="w22_label">Намазы — маленький</string>
+    <string name="w42_desc">Ближайший намаз, отсчёт, время азана и икамата</string>
+    <string name="w43_desc">Отсчёт и все намазы дня: азан и икамат</string>
+    <string name="w22_desc">Отсчёт, часы и время икамата</string>
+</resources>
