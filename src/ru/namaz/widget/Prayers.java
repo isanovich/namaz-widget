@@ -16,9 +16,9 @@ final class Prayers {
     /** Crimean Tatar, as in the header of the owner's calendar. */
     static final String[] CRH = {"Имсак", "Кунеш догъувы", "Уйле", "Экинди", "Акъшам", "Ятсы"};
 
-    /** Minutes from the azan to the iqamah (owner: 15 for all). NONE: Maghrib has no iqamah, sunrise is not a prayer. */
+    /** Minutes from the azan to the iqamah (owner: 30 at Fajr, 15 at the others). NONE: Maghrib has no iqamah, sunrise is not a prayer. */
     static final int NONE = -1;
-    private static final int[] IQ = {15, NONE, 15, 15, NONE, 15};
+    private static final int[] IQ = {30, NONE, 15, 15, NONE, 15};
 
     /** Time-of-day badge: dawn, sunrise, sun high, afternoon sun, sunset, crescent. */
     static final int[] ICON = {R.drawable.ic_dawn, R.drawable.ic_rise, R.drawable.ic_noon,
