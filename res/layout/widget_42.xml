@@ -1,230 +1,158 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 4x2, the main widget. The top as on the mosque board (owner 16.12, "подпись сверху, цифры крупнее"): no tile,
-     a row "badge · Аср до азана" and under it the countdown across the width; only the green 10 s "АЗАН" / "ИКАМАТ"
-     is a tile. Under it three cells: date and clock, azan, iqamah. Render.w42() sets texts, colours and backgrounds
-     for the current state; the texts here are only for the widget picker preview. Sizes in dp on purpose:
-     a large system font must not break the layout (many users are elderly). -->
+<!-- 4x2, the main widget: "одна карточка" (owner 16.12, picked in the mockup after 0.1.4). No tiles or cells inside
+     the card: the row "badge · Аср до азана", the countdown in what is left, a thin line and one line of times
+     "● Азан 14:45  ● Икамат 15:00". For the green 10 s "АЗАН" / "ИКАМАТ" the whole card turns green (as the 2x2).
+     Render.w42() sets texts, colours and sizes (by the launcher cell) for the current state; the texts here are only
+     for the widget picker preview. Sizes in dp on purpose: a large system font must not break the layout (many
+     users are elderly). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="11dp"
+    android:paddingLeft="14dp"
+    android:paddingRight="14dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="13dp"
     android:background="@drawable/widget_bg">
-
-    <LinearLayout
-        android:id="@+id/hero"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center_vertical"
-        android:paddingLeft="8dp"
-        android:paddingRight="8dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-
-            <FrameLayout
-                android:id="@+id/badge"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:background="@drawable/badge_s_az">
-                <ImageView
-                    android:id="@+id/icon"
-                    android:layout_width="19dp"
-                    android:layout_height="19dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_day" />
-            </FrameLayout>
-
-            <TextView
-                android:id="@+id/label"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginLeft="8dp"
-                android:singleLine="true"
-                android:ellipsize="end"
-                android:includeFontPadding="false"
-                android:textSize="18dp"
-                android:textColor="@color/w_text2"
-                android:text="Аср до азана" />
-        </LinearLayout>
-
-        <!-- -4dp: the digits' line box has ~0.22 em of empty space above the digits; pulled up a little, the gap to
-             the label row looks like the mockup's. Render sets the size by the launcher cell (up to 62). -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="-4dp">
-            <Chronometer
-                android:id="@+id/cd"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:countDown="true"
-                android:singleLine="true"
-                android:includeFontPadding="false"
-                android:fontFeatureSettings="tnum"
-                android:letterSpacing="-0.025"
-                android:textStyle="bold"
-                android:textSize="62dp"
-                android:textColor="@color/az_text" />
-            <TextView
-                android:id="@+id/word"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:singleLine="true"
-                android:includeFontPadding="false"
-                android:letterSpacing="0.04"
-                android:textStyle="bold"
-                android:textSize="50dp"
-                android:textColor="@color/white"
-                android:visibility="gone"
-                android:text="ИКАМАТ" />
-        </FrameLayout>
-    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="7dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <FrameLayout
+            android:id="@+id/badge"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@drawable/badge_s_az">
+            <ImageView
+                android:id="@+id/icon"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_day" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginLeft="9dp"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:textSize="18dp"
+            android:textColor="@color/w_text2"
+            android:text="Аср до азана" />
+    </LinearLayout>
+
+    <!-- the countdown, centred in the height that is left; Render sets its size (up to the width of "11:19:00") -->
+    <FrameLayout
+        android:id="@+id/hero"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <Chronometer
+            android:id="@+id/cd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="left|center_vertical"
+            android:countDown="true"
+            android:singleLine="true"
+            android:includeFontPadding="false"
+            android:fontFeatureSettings="tnum"
+            android:letterSpacing="-0.025"
+            android:textStyle="bold"
+            android:textSize="68dp"
+            android:textColor="@color/az_text" />
+        <TextView
+            android:id="@+id/word"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="left|center_vertical"
+            android:singleLine="true"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.04"
+            android:textStyle="bold"
+            android:textSize="56dp"
+            android:textColor="@color/white"
+            android:visibility="gone"
+            android:text="ИКАМАТ" />
+    </FrameLayout>
+
+    <ImageView
+        android:id="@+id/line"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/w_line" />
+
+    <!-- times: the label and the time sit on one baseline (LinearLayout's default), the dots are centred -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="9dp"
         android:orientation="horizontal">
-
-        <LinearLayout
-            android:id="@+id/cell_now"
-            android:layout_width="108dp"
+        <ImageView
+            android:id="@+id/az_dot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginRight="7dp"
+            android:src="@drawable/dot"
+            android:tint="@color/az_text" />
+        <TextView
+            android:id="@+id/az_label"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingLeft="8dp"
-            android:paddingRight="4dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="9dp"
-            android:background="@drawable/cell">
-            <TextView
-                android:id="@+id/date"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:singleLine="true"
-                android:ellipsize="end"
-                android:includeFontPadding="false"
-                android:textSize="16dp"
-                android:textColor="@color/w_text2"
-                android:text="пн, 14 дек" />
-            <TextClock
-                android:id="@+id/clock"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:format12Hour="HH:mm"
-                android:format24Hour="HH:mm"
-                android:singleLine="true"
-                android:includeFontPadding="false"
-                android:fontFeatureSettings="tnum"
-                android:textStyle="bold"
-                android:textSize="26dp"
-                android:textColor="@color/w_text" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/cell_az"
-            android:layout_width="0dp"
+            android:singleLine="true"
+            android:includeFontPadding="false"
+            android:textSize="17dp"
+            android:textColor="@color/w_text2"
+            android:text="Азан" />
+        <TextView
+            android:id="@+id/az_time"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginLeft="6dp"
-            android:orientation="vertical"
-            android:paddingLeft="8dp"
-            android:paddingRight="4dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="9dp"
-            android:background="@drawable/cell_az">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-                <ImageView
-                    android:id="@+id/az_dot"
-                    android:layout_width="7dp"
-                    android:layout_height="7dp"
-                    android:layout_marginRight="5dp"
-                    android:src="@drawable/dot"
-                    android:tint="@color/az_text" />
-                <TextView
-                    android:id="@+id/az_label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:textSize="16dp"
-                    android:textColor="@color/w_text2"
-                    android:text="Азан" />
-            </LinearLayout>
-            <TextView
-                android:id="@+id/az_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:singleLine="true"
-                android:includeFontPadding="false"
-                android:fontFeatureSettings="tnum"
-                android:textStyle="bold"
-                android:textSize="26dp"
-                android:textColor="@color/az_text"
-                android:text="14:45" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/cell_iq"
-            android:layout_width="0dp"
+            android:layout_marginLeft="5dp"
+            android:singleLine="true"
+            android:includeFontPadding="false"
+            android:fontFeatureSettings="tnum"
+            android:textStyle="bold"
+            android:textSize="24dp"
+            android:textColor="@color/az_text"
+            android:text="14:45" />
+        <ImageView
+            android:id="@+id/iq_dot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="7dp"
+            android:src="@drawable/dot"
+            android:tint="@color/iq_text" />
+        <TextView
+            android:id="@+id/iq_label"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginLeft="6dp"
-            android:orientation="vertical"
-            android:paddingLeft="8dp"
-            android:paddingRight="4dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="9dp"
-            android:background="@drawable/cell">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-                <ImageView
-                    android:id="@+id/iq_dot"
-                    android:layout_width="7dp"
-                    android:layout_height="7dp"
-                    android:layout_marginRight="5dp"
-                    android:src="@drawable/dot"
-                    android:tint="@color/iq_text" />
-                <TextView
-                    android:id="@+id/iq_label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:textSize="16dp"
-                    android:textColor="@color/w_text2"
-                    android:text="Икамат" />
-            </LinearLayout>
-            <TextView
-                android:id="@+id/iq_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:singleLine="true"
-                android:includeFontPadding="false"
-                android:fontFeatureSettings="tnum"
-                android:textStyle="bold"
-                android:textSize="26dp"
-                android:textColor="@color/w_text"
-                android:text="15:00" />
-        </LinearLayout>
+            android:singleLine="true"
+            android:includeFontPadding="false"
+            android:textSize="17dp"
+            android:textColor="@color/w_text2"
+            android:text="Икамат" />
+        <TextView
+            android:id="@+id/iq_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="5dp"
+            android:singleLine="true"
+            android:includeFontPadding="false"
+            android:fontFeatureSettings="tnum"
+            android:textStyle="bold"
+            android:textSize="24dp"
+            android:textColor="@color/w_text"
+            android:text="15:00" />
     </LinearLayout>
 </LinearLayout>

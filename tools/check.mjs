@@ -174,7 +174,7 @@ for (const [layout, parts] of Object.entries(uses)) {
   for (const p of parts) for (const m of p.matchAll(/\bR\.id\.(\w+)/g)) if (!ids.has(m[1])) err(`Render: R.id.${m[1]} is used for ${layout} but is not in it`);
 }
 // method names given as strings to RemoteViews must be remotable view methods
-const REMOTABLE = new Set(["setBackgroundResource", "setColorFilter", "setAlpha", "setImageAlpha"]);
+const REMOTABLE = new Set(["setBackgroundResource", "setBackgroundColor", "setColorFilter", "setAlpha", "setImageAlpha"]);
 for (const m of (sources.Render || "").matchAll(/\.set(?:Int|Boolean|Float|Long|String|CharSequence)\(\s*[^,]+,\s*"(\w+)"/g)) {
   if (!REMOTABLE.has(m[1])) err(`Render.java: "${m[1]}" is not on the list of known remotable methods`);
 }

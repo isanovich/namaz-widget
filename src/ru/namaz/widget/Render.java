@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.style.AbsoluteSizeSpan;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.util.Log;
@@ -30,6 +31,7 @@ final class Render {
     static final String REFRESH = "ru.namaz.widget.REFRESH";
     private static final String TAG = "namaz";
     private static final int WHITE = 0xFFFFFFFF;
+    private static final int LINE_ON_GREEN = 0x47FFFFFF;   // the thin line of 4x2 on the green card
 
     private static final int[][] ROWS = {
             {R.id.r0, R.id.r0_name, R.id.r0_az, R.id.r0_iq},
@@ -103,48 +105,51 @@ final class Render {
         int text = col(c, R.color.w_text), text2 = col(c, R.color.w_text2);
         int accent = col(c, wait ? R.color.iq_text : R.color.az_text);
 
-        v.setInt(R.id.root, "setBackgroundResource", t(c, green ? R.drawable.widget_bg_iq : R.drawable.widget_bg));
-        // the top as on the mosque board (owner 16.12, "подпись сверху, цифры крупнее"): no tile, a row
-        // "badge · Аср до азана" and the digits under it; only the green 10 s is a tile. No "завтра": the board has none.
-        v.setInt(R.id.hero, "setBackgroundResource", green ? R.drawable.hero_ok : 0);
+        // "одна карточка" (owner 16.12, picked in the mockup after 0.1.4): no tiles or cells inside the card - the row
+        // "badge · Аср до азана", the countdown, one line "● Азан 14:45  ● Икамат 15:00". For the green 10 s
+        // ("АЗАН" / "ИКАМАТ") the whole card turns green, as the 2x2 does. No "завтра": the board has none.
+        v.setInt(R.id.root, "setBackgroundResource", green ? R.drawable.w22_ok : t(c, R.drawable.widget_bg));
         v.setInt(R.id.badge, "setBackgroundResource", green ? R.drawable.badge_s_ok : wait ? R.drawable.badge_s_iq : R.drawable.badge_s_az);
         v.setImageViewResource(R.id.icon, Prayers.ICON[s.i]);
-        v.setTextViewText(R.id.label, boardLabel(s, crh, green ? WHITE : text));
-        v.setTextColor(R.id.label, green ? WHITE : text2);
         countdown(v, s, accent);
+        v.setInt(R.id.line, "setBackgroundColor", green ? LINE_ON_GREEN : col(c, R.color.w_line));
 
-        v.setTextViewText(R.id.date, Prayers.dateShort(s.today));
         int azan = s.times[s.i];
+        boolean hasIq = Prayers.hasIqamah(s.i);
         v.setTextViewText(R.id.az_label, s.i == Prayers.SUNRISE ? Prayers.name(s.i, crh) : Prayers.AZAN);
         v.setTextViewText(R.id.az_time, Prayers.hm(azan));
-        boolean hasIq = Prayers.hasIqamah(s.i);
-        v.setViewVisibility(R.id.cell_iq, hasIq ? View.VISIBLE : View.GONE);
         v.setTextViewText(R.id.iq_label, Prayers.IQAMAH);
         if (hasIq) v.setTextViewText(R.id.iq_time, Prayers.hm(azan + Prayers.iqMinutes(s.i)));
-
-        // the cell the countdown runs to (or that is happening now) takes the state colour; a passed azan goes grey
+        for (int id : new int[] {R.id.iq_dot, R.id.iq_label, R.id.iq_time}) v.setViewVisibility(id, hasIq ? View.VISIBLE : View.GONE);
+        // the time the countdown runs to is coloured; a passed azan goes grey; all white on the green card
         boolean toAzan = s.kind == State.NEXT || (green && s.azanOnly);
-        v.setInt(R.id.cell_az, "setBackgroundResource", t(c, toAzan ? R.drawable.cell_az : R.drawable.cell));
-        v.setInt(R.id.cell_iq, "setBackgroundResource", t(c, toAzan ? R.drawable.cell : wait ? R.drawable.cell_iq : R.drawable.cell_az));
-        v.setTextColor(R.id.az_time, toAzan ? accent : text2);
-        v.setTextColor(R.id.iq_time, toAzan ? text : accent);
-        v.setInt(R.id.az_dot, "setColorFilter", col(c, R.color.az_text));
-        v.setInt(R.id.iq_dot, "setColorFilter", col(c, green && !s.azanOnly ? R.color.az_text : R.color.iq_text));
+        v.setTextColor(R.id.az_label, green ? WHITE : text2);
+        v.setTextColor(R.id.iq_label, green ? WHITE : text2);
+        v.setTextColor(R.id.az_time, green ? WHITE : toAzan ? accent : text2);
+        v.setTextColor(R.id.iq_time, green ? WHITE : toAzan ? text : accent);
+        v.setInt(R.id.az_dot, "setColorFilter", green ? WHITE : col(c, R.color.az_text));
+        v.setInt(R.id.iq_dot, "setColorFilter", green ? WHITE : col(c, R.color.iq_text));
 
-        // The digits as big as the widget lets them, up to 62. Height: the top is the widget minus the padding (22),
-        // the gap (7) and the cells (71); in it the label row (28), -4 dp and the digits' line box (1.17 em, Roboto
-        // without font padding). Width: "11:19:00" is about 3.65 em, plus 38 dp of padding. Narrow ones: the times
-        // must fit in their cells.
-        int w = size[0], h = size[1];
-        boolean narrow = w > 0 && w < 300;
-        float fs = Math.min(62f, ((h > 0 ? h - 100 : 100) - 24) / 1.17f);
-        if (w > 0) fs = Math.min(fs, (w - 38) / 3.75f);
-        fs = Math.max(36f, (float) Math.floor(fs));
+        // Sizes by the launcher cell (owner's POCO: about 335 x 261 dp; the mockup: 320 x 200). k grows the texts on
+        // tall widgets so the card does not look empty. The line of times must fit the width: its fixed part (dots,
+        // gaps) is ~60 dp, the texts ~218 dp at 17 / 24. The digits: what is left of the height between the label
+        // row (32) and the line of times (line, 9 dp, the times' line box), less the padding (25) and 8 dp of air,
+        // as a line box of 1.17 em (Roboto without font padding); and "11:19:00" (~3.7 em) across the width.
+        int w = size[0] > 0 ? size[0] : 320, h = size[1] > 0 ? size[1] : 200;
+        float k = Math.max(0f, Math.min(1f, (h - 190) / 60f));
+        float q = Math.min(1f + 0.12f * k, (w - 94) / 218f);
+        int lab = Math.max(16, (int) (17 * q)), tim = Math.max(20, (int) (24 * q));
+        float sub = 18 + 2 * k;
+        float fs = (h - 25 - 32 - (10 + tim * 1.17f) - 8) / 1.17f;
+        fs = Math.min(fs, (w - 34) / 3.75f);
+        fs = Math.max(40f, Math.min(96f, (float) Math.floor(fs)));
         dp(v, R.id.cd, fs);
-        dp(v, R.id.word, Math.round(fs * 0.8f));
-        dp(v, R.id.az_time, narrow ? 22 : 26);
-        dp(v, R.id.iq_time, narrow ? 22 : 26);
-        dp(v, R.id.clock, narrow ? 22 : 26);
+        dp(v, R.id.word, Math.round(fs * 0.82f));
+        dp(v, R.id.label, sub);
+        v.setTextViewText(R.id.label, boardLabel(s, crh, green ? WHITE : text, Math.round(sub + 3)));
+        v.setTextColor(R.id.label, green ? WHITE : text2);
+        for (int id : new int[] {R.id.az_label, R.id.iq_label}) dp(v, id, lab);
+        for (int id : new int[] {R.id.az_time, R.id.iq_time}) dp(v, id, tim);
 
         v.setOnClickPendingIntent(R.id.root, tap(c));
         return v;
@@ -266,10 +271,14 @@ final class Render {
         v.setImageViewResource(R.id.icon, Prayers.ICON[s.i]);
     }
 
-    /** 4x2, as on the mosque board: "<b>Аср</b> до азана", "<b>Аср</b> до икамата", "<b>Восход</b> через", "<b>Аср</b>". */
-    private static CharSequence boardLabel(State s, boolean crh, int nameColor) {
+    /**
+     * 4x2, as on the mosque board: "<b>Аср</b> до азана", "<b>Аср</b> до икамата", "<b>Восход</b> через", "<b>Аср</b>";
+     * the name is nameDp, a little bigger than the rest.
+     */
+    private static CharSequence boardLabel(State s, boolean crh, int nameColor, int nameDp) {
         SpannableStringBuilder b = new SpannableStringBuilder();
         bold(b, Prayers.name(s.i, crh), nameColor);
+        b.setSpan(new AbsoluteSizeSpan(nameDp, true), 0, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         if (s.kind == State.NEXT) b.append(' ').append(s.i == Prayers.SUNRISE ? Prayers.IN : Prayers.TO_AZAN);
         else if (s.kind == State.WAIT) b.append(' ').append(Prayers.TO_IQAMAH);
         return b;
