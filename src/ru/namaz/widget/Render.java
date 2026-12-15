@@ -124,7 +124,7 @@ final class Render {
         v.setTextColor(R.id.az_time, toAzan ? accent : text2);
         v.setTextColor(R.id.iq_time, toAzan ? text : accent);
         v.setInt(R.id.az_dot, "setColorFilter", col(c, R.color.az_text));
-        v.setInt(R.id.iq_dot, "setColorFilter", col(c, green ? R.color.az_text : R.color.iq_text));
+        v.setInt(R.id.iq_dot, "setColorFilter", col(c, green && !s.azanOnly ? R.color.az_text : R.color.iq_text));
 
         // short launcher cells: the countdown must still fit under the label; narrow ones: the times must fit in their cells
         int w = size[0], h = size[1];
@@ -167,7 +167,7 @@ final class Render {
             int[] r = ROWS[k];
             boolean cur = k == s.i;
             boolean past = !cur && !s.tomorrow && s.at[k] <= s.now;
-            v.setInt(r[0], "setBackgroundResource", cur ? (wait ? R.drawable.row_iq : R.drawable.row_az) : 0);
+            v.setInt(r[0], "setBackgroundResource", cur ? t(c, wait ? R.drawable.row_iq : R.drawable.row_az) : 0);
             v.setTextViewText(r[1], styled(Prayers.name(k, crh), cur));
             v.setTextColor(r[1], past ? text2 : text);
 
@@ -238,10 +238,14 @@ final class Render {
 
     // ===== shared parts =====
 
-    /** The hero tile of 4x2 and 4x3: background by state, the badge (4x2 only), the label and the countdown. */
+    /**
+     * The hero tile of 4x2 and 4x3: background by state, the badge (4x2 only), the label and the countdown.
+     * 4x3 (no badge) keeps a plain dark tile without the coloured glow: owner 16.12, no green plate under green digits.
+     */
     private static void hero(Context c, RemoteViews v, State s, boolean crh, int accent, boolean withBadge) {
         boolean green = s.kind == State.IQ, wait = s.kind == State.WAIT;
-        v.setInt(R.id.hero, "setBackgroundResource", green ? R.drawable.hero_ok : t(c, wait ? R.drawable.hero_iq : R.drawable.hero_az));
+        int bg = green ? R.drawable.hero_ok : !withBadge ? t(c, R.drawable.tile) : t(c, wait ? R.drawable.hero_iq : R.drawable.hero_az);
+        v.setInt(R.id.hero, "setBackgroundResource", bg);
         if (withBadge) badge(v, s);
         v.setTextViewText(R.id.label, label(s, crh, green ? WHITE : col(c, R.color.w_text)));
         v.setTextColor(R.id.label, green ? WHITE : col(c, R.color.w_text2));
@@ -254,7 +258,7 @@ final class Render {
         v.setImageViewResource(R.id.icon, Prayers.ICON[s.i]);
     }
 
-    /** "<b>Аср</b> через", "<b>Икамат Аср</b> через", or just "<b>Аср</b>" during the green 30 s. */
+    /** "<b>Аср</b> через", "<b>Икамат Аср</b> через", or just "<b>Аср</b>" during the green "АЗАН" / "ИКАМАТ". */
     private static CharSequence label(State s, boolean crh, int nameColor) {
         String name = Prayers.name(s.i, crh);
         SpannableStringBuilder b = new SpannableStringBuilder();
@@ -265,7 +269,7 @@ final class Render {
 
     /**
      * The countdown runs on the phone (Chronometer in countdown mode, MM:SS or H:MM:SS); +999 ms makes it show
-     * whole seconds rounded up, so it reaches 00:00 at the moment itself. During the green 30 s - the word instead.
+     * whole seconds rounded up, so it reaches 00:00 at the moment itself. During the green 10 s - the word instead.
      */
     private static void countdown(RemoteViews v, State s, int accent) {
         if (s.kind == State.IQ) {

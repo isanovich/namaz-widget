@@ -8,8 +8,9 @@ import java.util.Calendar;
  * What the widget shows at a moment, and when that changes next.
  * NEXT - counting down to the next azan (or to the sunrise after Fajr);
  * WAIT - the azan has been called, counting down to the iqamah;
- * IQ   - the green "ИКАМАТ" for 30 s; at Maghrib (no iqamah) the green "АЗАН" for 30 s right at the azan.
- * Same logic as stateAt() in "Виджет намазы - редизайн.html".
+ * IQ   - the green "АЗАН" for 10 s right at every azan (azanOnly), and the green "ИКАМАТ" for 10 s at the iqamah.
+ * Maghrib has no iqamah: after its "АЗАН" the countdown goes on to Isha.
+ * Same logic as stateAt() in "Виджет намазы - редизайн.html" and the mosque board.
  */
 final class State {
     static final int NEXT = 0, WAIT = 1, IQ = 2;
@@ -17,7 +18,7 @@ final class State {
     int kind;
     /** The prayer (index in Prayers) the widget talks about. */
     int i;
-    /** IQ at Maghrib: "АЗАН" instead of "ИКАМАТ". */
+    /** IQ right at an azan: "АЗАН" instead of "ИКАМАТ". */
     boolean azanOnly;
     /** After Isha: tomorrow's Fajr, and the timetable shows tomorrow. */
     boolean tomorrow;
@@ -29,7 +30,7 @@ final class State {
     long now;
     /** Now as a calendar, for the date line. */
     Calendar today;
-    /** The next moment the picture changes: an azan, the sunrise, an iqamah, 30 s after it, or midnight. */
+    /** The next moment the picture changes: an azan, 10 s after it, the sunrise, an iqamah, 10 s after it, or midnight. */
     long next;
 
     private State() {}
@@ -52,18 +53,16 @@ final class State {
         next = Math.min(next, firstChange(now, at2));
         s.next = next;
 
-        // azan -> iqamah -> 30 s of green
+        // green "АЗАН" 10 s -> countdown to the iqamah -> green "ИКАМАТ" 10 s
         for (int i = 0; i < Prayers.COUNT; i++) {
             if (i == Prayers.SUNRISE) continue;
             long azan = at[i];
-            if (!Prayers.hasIqamah(i)) {
-                if (now >= azan && now < azan + Prayers.SHOW_MS) {
-                    s.set(IQ, i, t, at);
-                    s.azanOnly = true;
-                    return s;
-                }
-                continue;
+            if (now >= azan && now < azan + Prayers.SHOW_MS) {
+                s.set(IQ, i, t, at);
+                s.azanOnly = true;
+                return s;
             }
+            if (!Prayers.hasIqamah(i)) continue;
             long iq = azan + Prayers.iqMinutes(i) * 60_000L;
             if (now >= azan && now < iq) {
                 s.set(WAIT, i, t, at);
@@ -95,17 +94,16 @@ final class State {
         this.at = at;
     }
 
-    /** The first change of one day after `now`: each azan and the sunrise, each iqamah and 30 s after it, 30 s after Maghrib's azan. */
+    /** The first change of one day after `now`: each azan and 10 s after it, the sunrise, each iqamah and 10 s after it. */
     private static long firstChange(long now, long[] at) {
         long best = Long.MAX_VALUE;
         for (int i = 0; i < Prayers.COUNT; i++) {
             best = earliest(best, now, at[i]);
+            if (i != Prayers.SUNRISE) best = earliest(best, now, at[i] + Prayers.SHOW_MS);
             if (Prayers.hasIqamah(i)) {
                 long iq = at[i] + Prayers.iqMinutes(i) * 60_000L;
                 best = earliest(best, now, iq);
                 best = earliest(best, now, iq + Prayers.SHOW_MS);
-            } else if (i != Prayers.SUNRISE) {
-                best = earliest(best, now, at[i] + Prayers.SHOW_MS);
             }
         }
         return best;

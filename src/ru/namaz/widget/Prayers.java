@@ -24,8 +24,8 @@ final class Prayers {
     static final int[] ICON = {R.drawable.ic_dawn, R.drawable.ic_rise, R.drawable.ic_noon,
             R.drawable.ic_day, R.drawable.ic_set, R.drawable.ic_moon};
 
-    /** How long the green "ИКАМАТ" (or "АЗАН" at Maghrib) stays: owner, at most 30 seconds. */
-    static final long SHOW_MS = 30_000;
+    /** How long the green "АЗАН" (at every azan) and "ИКАМАТ" stay: owner, 10 seconds, as on the mosque board. */
+    static final long SHOW_MS = 10_000;
 
     // Interface words. No Crimean Tatar translation yet (the owner has to give it), so they stay Russian in both modes.
     static final String IN = "через";

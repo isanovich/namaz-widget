@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 4x3: the current row of the timetable. The timetable sits on a lighter tile; the row is a plate of the card's own
+     dark colour (owner 16.12: no green plate under green digits), only the thin edge carries the state colour. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="10dp" />
-    <solid android:color="@color/iq_row" />
+    <solid android:color="@color/w_bg" />
     <stroke android:width="1dp" android:color="@color/iq_edge" />
 </shape>
