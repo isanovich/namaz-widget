@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 4x2, the main widget: hero tile "prayer · через · countdown" with the time-of-day badge,
-     under it three cells: date and clock, azan, iqamah. Render.w42() sets texts, colours and backgrounds
+<!-- 4x2, the main widget. The top as on the mosque board (owner 16.12, "подпись сверху, цифры крупнее"): no tile,
+     a row "badge · Аср до азана" and under it the countdown across the width; only the green 10 s "АЗАН" / "ИКАМАТ"
+     is a tile. Under it three cells: date and clock, azan, iqamah. Render.w42() sets texts, colours and backgrounds
      for the current state; the texts here are only for the widget picker preview. Sizes in dp on purpose:
      a large system font must not break the layout (many users are elderly). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -11,102 +12,81 @@
     android:padding="11dp"
     android:background="@drawable/widget_bg">
 
-    <FrameLayout
+    <LinearLayout
         android:id="@+id/hero"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@drawable/hero_az">
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:paddingLeft="8dp"
+        android:paddingRight="8dp">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingLeft="11dp"
-            android:paddingRight="11dp">
+            android:gravity="center_vertical">
 
             <FrameLayout
                 android:id="@+id/badge"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="@drawable/badge_az">
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/badge_s_az">
                 <ImageView
                     android:id="@+id/icon"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
+                    android:layout_width="19dp"
+                    android:layout_height="19dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_day" />
             </FrameLayout>
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/label"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginLeft="11dp"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:textSize="18dp"
-                    android:textColor="@color/w_text2"
-                    android:text="Аср через" />
-
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp">
-                    <Chronometer
-                        android:id="@+id/cd"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:countDown="true"
-                        android:singleLine="true"
-                        android:includeFontPadding="false"
-                        android:fontFeatureSettings="tnum"
-                        android:letterSpacing="-0.01"
-                        android:textStyle="bold"
-                        android:textSize="44dp"
-                        android:textColor="@color/az_text" />
-                    <TextView
-                        android:id="@+id/word"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:includeFontPadding="false"
-                        android:letterSpacing="0.04"
-                        android:textStyle="bold"
-                        android:textSize="40dp"
-                        android:textColor="@color/white"
-                        android:visibility="gone"
-                        android:text="ИКАМАТ" />
-                </FrameLayout>
-            </LinearLayout>
+                android:layout_marginLeft="8dp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:textSize="18dp"
+                android:textColor="@color/w_text2"
+                android:text="Аср до азана" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/chip"
-            android:layout_width="wrap_content"
+        <!-- -4dp: the digits' line box has ~0.22 em of empty space above the digits; pulled up a little, the gap to
+             the label row looks like the mockup's. Render sets the size by the launcher cell (up to 62). -->
+        <FrameLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="top|right"
-            android:layout_margin="9dp"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="5dp"
-            android:background="@drawable/chip_az"
-            android:includeFontPadding="false"
-            android:textStyle="bold"
-            android:textSize="16dp"
-            android:textColor="@color/az_text"
-            android:visibility="gone"
-            android:text="завтра" />
-    </FrameLayout>
+            android:layout_marginTop="-4dp">
+            <Chronometer
+                android:id="@+id/cd"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:countDown="true"
+                android:singleLine="true"
+                android:includeFontPadding="false"
+                android:fontFeatureSettings="tnum"
+                android:letterSpacing="-0.025"
+                android:textStyle="bold"
+                android:textSize="62dp"
+                android:textColor="@color/az_text" />
+            <TextView
+                android:id="@+id/word"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.04"
+                android:textStyle="bold"
+                android:textSize="50dp"
+                android:textColor="@color/white"
+                android:visibility="gone"
+                android:text="ИКАМАТ" />
+        </FrameLayout>
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"

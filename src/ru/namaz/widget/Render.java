@@ -104,9 +104,14 @@ final class Render {
         int accent = col(c, wait ? R.color.iq_text : R.color.az_text);
 
         v.setInt(R.id.root, "setBackgroundResource", t(c, green ? R.drawable.widget_bg_iq : R.drawable.widget_bg));
-        hero(c, v, s, crh, accent, true);
-        v.setViewVisibility(R.id.chip, s.tomorrow ? View.VISIBLE : View.GONE);
-        v.setTextViewText(R.id.chip, Prayers.TOMORROW);
+        // the top as on the mosque board (owner 16.12, "подпись сверху, цифры крупнее"): no tile, a row
+        // "badge · Аср до азана" and the digits under it; only the green 10 s is a tile. No "завтра": the board has none.
+        v.setInt(R.id.hero, "setBackgroundResource", green ? R.drawable.hero_ok : 0);
+        v.setInt(R.id.badge, "setBackgroundResource", green ? R.drawable.badge_s_ok : wait ? R.drawable.badge_s_iq : R.drawable.badge_s_az);
+        v.setImageViewResource(R.id.icon, Prayers.ICON[s.i]);
+        v.setTextViewText(R.id.label, boardLabel(s, crh, green ? WHITE : text));
+        v.setTextColor(R.id.label, green ? WHITE : text2);
+        countdown(v, s, accent);
 
         v.setTextViewText(R.id.date, Prayers.dateShort(s.today));
         int azan = s.times[s.i];
@@ -119,19 +124,24 @@ final class Render {
 
         // the cell the countdown runs to (or that is happening now) takes the state colour; a passed azan goes grey
         boolean toAzan = s.kind == State.NEXT || (green && s.azanOnly);
-        v.setInt(R.id.cell_az, "setBackgroundResource", toAzan ? R.drawable.cell_az : t(c, R.drawable.cell));
-        v.setInt(R.id.cell_iq, "setBackgroundResource", toAzan ? t(c, R.drawable.cell) : wait ? R.drawable.cell_iq : R.drawable.cell_az);
+        v.setInt(R.id.cell_az, "setBackgroundResource", t(c, toAzan ? R.drawable.cell_az : R.drawable.cell));
+        v.setInt(R.id.cell_iq, "setBackgroundResource", t(c, toAzan ? R.drawable.cell : wait ? R.drawable.cell_iq : R.drawable.cell_az));
         v.setTextColor(R.id.az_time, toAzan ? accent : text2);
         v.setTextColor(R.id.iq_time, toAzan ? text : accent);
         v.setInt(R.id.az_dot, "setColorFilter", col(c, R.color.az_text));
         v.setInt(R.id.iq_dot, "setColorFilter", col(c, green && !s.azanOnly ? R.color.az_text : R.color.iq_text));
 
-        // short launcher cells: the countdown must still fit under the label; narrow ones: the times must fit in their cells
+        // The digits as big as the widget lets them, up to 62. Height: the top is the widget minus the padding (22),
+        // the gap (7) and the cells (71); in it the label row (28), -4 dp and the digits' line box (1.17 em, Roboto
+        // without font padding). Width: "11:19:00" is about 3.65 em, plus 38 dp of padding. Narrow ones: the times
+        // must fit in their cells.
         int w = size[0], h = size[1];
-        boolean low = h > 0 && h < 180, narrow = w > 0 && w < 300;
-        dp(v, R.id.label, low ? 16 : 18);
-        dp(v, R.id.cd, low ? 36 : narrow ? 40 : 44);
-        dp(v, R.id.word, low ? 30 : narrow ? 34 : 40);
+        boolean narrow = w > 0 && w < 300;
+        float fs = Math.min(62f, ((h > 0 ? h - 100 : 100) - 24) / 1.17f);
+        if (w > 0) fs = Math.min(fs, (w - 38) / 3.75f);
+        fs = Math.max(36f, (float) Math.floor(fs));
+        dp(v, R.id.cd, fs);
+        dp(v, R.id.word, Math.round(fs * 0.8f));
         dp(v, R.id.az_time, narrow ? 22 : 26);
         dp(v, R.id.iq_time, narrow ? 22 : 26);
         dp(v, R.id.clock, narrow ? 22 : 26);
@@ -154,7 +164,7 @@ final class Render {
         v.setViewVisibility(R.id.hd, h == 0 || h >= 300 ? View.VISIBLE : View.GONE);
         v.setTextViewText(R.id.date, Prayers.dateLong(s.today));
         v.setInt(R.id.root, "setBackgroundResource", t(c, green ? R.drawable.widget_bg_iq : R.drawable.widget_bg));
-        hero(c, v, s, crh, accent, false);
+        hero(c, v, s, crh, accent);
         boolean narrow = w > 0 && w < 300;
         dp(v, R.id.cd, narrow ? 32 : 36);
         dp(v, R.id.word, narrow ? 26 : 30);
@@ -239,14 +249,12 @@ final class Render {
     // ===== shared parts =====
 
     /**
-     * The hero tile of 4x2 and 4x3: background by state, the badge (4x2 only), the label and the countdown.
-     * 4x3 (no badge) keeps a plain dark tile without the coloured glow: owner 16.12, no green plate under green digits.
+     * The hero tile of 4x3: a plain dark tile without the coloured glow (owner 16.12, no green plate under green
+     * digits), green during "АЗАН" / "ИКАМАТ"; the label and the countdown.
      */
-    private static void hero(Context c, RemoteViews v, State s, boolean crh, int accent, boolean withBadge) {
-        boolean green = s.kind == State.IQ, wait = s.kind == State.WAIT;
-        int bg = green ? R.drawable.hero_ok : !withBadge ? t(c, R.drawable.tile) : t(c, wait ? R.drawable.hero_iq : R.drawable.hero_az);
-        v.setInt(R.id.hero, "setBackgroundResource", bg);
-        if (withBadge) badge(v, s);
+    private static void hero(Context c, RemoteViews v, State s, boolean crh, int accent) {
+        boolean green = s.kind == State.IQ;
+        v.setInt(R.id.hero, "setBackgroundResource", green ? R.drawable.hero_ok : t(c, R.drawable.tile));
         v.setTextViewText(R.id.label, label(s, crh, green ? WHITE : col(c, R.color.w_text)));
         v.setTextColor(R.id.label, green ? WHITE : col(c, R.color.w_text2));
         countdown(v, s, accent);
@@ -258,7 +266,16 @@ final class Render {
         v.setImageViewResource(R.id.icon, Prayers.ICON[s.i]);
     }
 
-    /** "<b>Аср</b> через", "<b>Икамат Аср</b> через", or just "<b>Аср</b>" during the green "АЗАН" / "ИКАМАТ". */
+    /** 4x2, as on the mosque board: "<b>Аср</b> до азана", "<b>Аср</b> до икамата", "<b>Восход</b> через", "<b>Аср</b>". */
+    private static CharSequence boardLabel(State s, boolean crh, int nameColor) {
+        SpannableStringBuilder b = new SpannableStringBuilder();
+        bold(b, Prayers.name(s.i, crh), nameColor);
+        if (s.kind == State.NEXT) b.append(' ').append(s.i == Prayers.SUNRISE ? Prayers.IN : Prayers.TO_AZAN);
+        else if (s.kind == State.WAIT) b.append(' ').append(Prayers.TO_IQAMAH);
+        return b;
+    }
+
+    /** 4x3 and 2x2: "<b>Аср</b> через", "<b>Икамат Аср</b> через", or just "<b>Аср</b>" during the green "АЗАН" / "ИКАМАТ". */
     private static CharSequence label(State s, boolean crh, int nameColor) {
         String name = Prayers.name(s.i, crh);
         SpannableStringBuilder b = new SpannableStringBuilder();

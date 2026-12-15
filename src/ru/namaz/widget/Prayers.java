@@ -29,11 +29,12 @@ final class Prayers {
 
     // Interface words. No Crimean Tatar translation yet (the owner has to give it), so they stay Russian in both modes.
     static final String IN = "через";
+    static final String TO_AZAN = "до азана";       // 4x2, as on the mosque board
+    static final String TO_IQAMAH = "до икамата";
     static final String AZAN = "Азан";
     static final String IQAMAH = "Икамат";
     static final String IQAMAH_NOW = "ИКАМАТ";
     static final String AZAN_NOW = "АЗАН";
-    static final String TOMORROW = "завтра";
     static final String AT = "в";
     static final String STARTED_AT = "начался в";
 

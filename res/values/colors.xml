@@ -20,14 +20,11 @@
     <color name="az">#10B981</color>
     <color name="az_glow">#4210B981</color>
     <color name="az_glow0">#0010B981</color>
-    <color name="az_tint">#2410B981</color>
-    <color name="az_chip">#3310B981</color>
     <color name="az_edge">#8010B981</color>
     <color name="az_top">#3AD6A0</color>
     <color name="az_bot">#12B981</color>
     <color name="iq_glow">#42F98016</color>
     <color name="iq_glow0">#00F98016</color>
-    <color name="iq_tint">#24F98016</color>
     <color name="iq_edge">#80F98016</color>
     <color name="iq_top">#FFAD42</color>
     <color name="iq_bot">#F98016</color>
