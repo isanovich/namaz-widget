@@ -110,7 +110,7 @@ final class Render {
         // ("АЗАН" / "ИКАМАТ") the whole card turns green, as the 2x2 does. No "завтра": the board has none.
         v.setInt(R.id.root, "setBackgroundResource", green ? R.drawable.w22_ok : t(c, R.drawable.widget_bg));
         v.setInt(R.id.badge, "setBackgroundResource", green ? R.drawable.badge_s_ok : wait ? R.drawable.badge_s_iq : R.drawable.badge_s_az);
-        v.setImageViewResource(R.id.icon, Prayers.ICON[s.i]);
+        v.setImageViewResource(R.id.icon, R.drawable.ic_timer);   // one sign for every prayer (owner 16.12), not the time of day
         countdown(v, s, accent);
         v.setInt(R.id.line, "setBackgroundColor", green ? LINE_ON_GREEN : col(c, R.color.w_line));
 
@@ -268,7 +268,7 @@ final class Render {
     private static void badge(RemoteViews v, State s) {
         int bg = s.kind == State.IQ ? R.drawable.badge_ok : s.kind == State.WAIT ? R.drawable.badge_iq : R.drawable.badge_az;
         v.setInt(R.id.badge, "setBackgroundResource", bg);
-        v.setImageViewResource(R.id.icon, Prayers.ICON[s.i]);
+        v.setImageViewResource(R.id.icon, R.drawable.ic_timer);
     }
 
     /**

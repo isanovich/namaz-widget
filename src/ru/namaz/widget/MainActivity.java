@@ -184,9 +184,9 @@ public final class MainActivity extends Activity {
         GradientDrawable lb = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0xFF3AD6A0, 0xFF12B981});
         lb.setCornerRadius(dp(17));
         logo.setBackground(lb);
-        ImageView moon = new ImageView(this);
-        moon.setImageResource(R.drawable.ic_moon);
-        logo.addView(moon, new FrameLayout.LayoutParams(dp(36), dp(36), Gravity.CENTER));
+        ImageView sign = new ImageView(this);
+        sign.setImageResource(R.drawable.ic_timer);
+        logo.addView(sign, new FrameLayout.LayoutParams(dp(36), dp(36), Gravity.CENTER));
         head.addView(logo, new LinearLayout.LayoutParams(dp(56), dp(56)));
 
         LinearLayout tcol = new LinearLayout(this);

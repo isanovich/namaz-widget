@@ -20,10 +20,6 @@ final class Prayers {
     static final int NONE = -1;
     private static final int[] IQ = {30, NONE, 15, 15, NONE, 15};
 
-    /** Time-of-day badge: dawn, sunrise, sun high, afternoon sun, sunset, crescent. */
-    static final int[] ICON = {R.drawable.ic_dawn, R.drawable.ic_rise, R.drawable.ic_noon,
-            R.drawable.ic_day, R.drawable.ic_set, R.drawable.ic_moon};
-
     /** How long the green "АЗАН" (at every azan) and "ИКАМАТ" stay: owner, 10 seconds, as on the mosque board. */
     static final long SHOW_MS = 10_000;
 

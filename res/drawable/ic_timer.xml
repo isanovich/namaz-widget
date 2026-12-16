@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's sign (owner 16.12, "кольцо-прогресс", no. 6 of the 25 timer icons in the mockup): a timer ring that has
+     run three quarters, a hand and a centre dot. Used by the widget badges, the settings header and the app icon
+     (ic_launcher, ic_launcher_fg). 24x24, white lines; the soft disc is 30% white. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#4DFFFFFF" android:pathData="M3.8 12a8.2 8.2 0 1 0 16.4 0a8.2 8.2 0 1 0 -16.4 0z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M12 3.8A8.2 8.2 0 1 1 3.8 12" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.7" android:strokeLineCap="round" android:pathData="M12 12V7.6" />
+    <path android:fillColor="#FFFFFF" android:pathData="M10.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0z" />
+</vector>

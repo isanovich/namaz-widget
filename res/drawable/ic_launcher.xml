@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 7 (no adaptive icons): green rounded square with the crescent -->
+<!-- Android 7 (no adaptive icons): green rounded square with the timer ring -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
@@ -8,5 +8,5 @@
             <size android:width="48dp" android:height="48dp" />
         </shape>
     </item>
-    <item android:drawable="@drawable/ic_moon" android:left="9dp" android:top="9dp" android:right="9dp" android:bottom="9dp" />
+    <item android:drawable="@drawable/ic_timer" android:left="9dp" android:top="9dp" android:right="9dp" android:bottom="9dp" />
 </layer-list>

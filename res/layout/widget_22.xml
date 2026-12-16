@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2x2: the whole widget is the hero. Top: time-of-day badge and the clock; bottom: prayer, countdown and
+<!-- 2x2: the whole widget is the hero. Top: the timer badge and the clock; bottom: prayer, countdown and
      the iqamah time. During "ИКАМАТ" / "АЗАН" the whole card turns green (Render.w22). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
@@ -23,7 +23,7 @@
                 android:layout_width="25dp"
                 android:layout_height="25dp"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_day" />
+                android:src="@drawable/ic_timer" />
         </FrameLayout>
         <FrameLayout
             android:layout_width="0dp"
