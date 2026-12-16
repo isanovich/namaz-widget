@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="ru.namaz.widget"
-    android:versionCode="7"
-    android:versionName="0.1.6">
+    android:versionCode="8"
+    android:versionName="0.1.7">
 
     <!-- Android 7.0+: the countdown in a widget (Chronometer counting down) needs API 24 -->
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
@@ -11,10 +11,13 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
-    <!-- the widget changes at the azan, +10 s, the iqamah, +10 s, the sunrise and midnight: exact alarms.
+    <!-- the widget changes at the azan, +10 s, the iqamah, +10 s, the sunrise and midnight: exact alarms (5 s early, Tick.LEAD).
          Android 12-13 grant SCHEDULE_EXACT_ALARM at install; from Android 13 USE_EXACT_ALARM (the app is not on Google Play) -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- the battery notice in the settings: the system dialog "allow to run without battery limits" (0.1.7); a phone
+         that does not wake the app at the iqamah leaves the countdown running past zero -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- alarms are wiped by a restart: set the next one again -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 

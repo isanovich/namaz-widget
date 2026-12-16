@@ -10,6 +10,7 @@ import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -123,6 +124,28 @@ public final class MainActivity extends Activity {
                 }
             });
         }
+        // 0.1.7: a phone that does not wake the app at the iqamah leaves the countdown running past zero ("−00:05")
+        if (!unrestricted()) {
+            notice(col, "Разрешите приложению работать без ограничений батареи — иначе телефон может не разбудить его "
+                    + "вовремя и отсчёт на виджете уйдёт в минус.", "Разрешить", v -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+                } catch (RuntimeException e) {
+                    open(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                }
+            });
+        }
+        // Xiaomi, Redmi, POCO: without "Автозапуск" the phone does not wake the app; there is no way to read that
+        // switch, so the notice stays until "Готово"
+        if (xiaomi() && Store.s(this, "xiaomi_ok", "").isEmpty()) {
+            notice(col, "На Xiaomi, Redmi и POCO ещё нужно: в настройках приложения включить «Автозапуск», "
+                    + "а для батареи выбрать «Нет ограничений». Иначе отсчёт на виджете может уйти в минус.",
+                    "Открыть", v -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))),
+                    "Готово", v -> {
+                        Store.put(this, "xiaomi_ok", "1");
+                        build();
+                    });
+        }
 
         caption(col, "Названия намазов");
         LinearLayout names = card(col);
@@ -216,8 +239,37 @@ public final class MainActivity extends Activity {
         return c;
     }
 
+    /** The app is exempt from the battery limits of Android (the system list "без ограничений"). */
+    private boolean unrestricted() {
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        return pm == null || pm.isIgnoringBatteryOptimizations(getPackageName());
+    }
+
+    /** Xiaomi and its brands (Redmi, POCO): MIUI / HyperOS, with its own "Автозапуск". */
+    private static boolean xiaomi() {
+        for (String s : new String[] {Build.MANUFACTURER, Build.BRAND}) {
+            String m = s == null ? "" : s.toLowerCase(java.util.Locale.ROOT);
+            if (m.contains("xiaomi") || m.contains("redmi") || m.contains("poco")) return true;
+        }
+        return false;
+    }
+
+    /** Opens a system settings screen; says so when the phone has none. */
+    private void open(Intent i) {
+        try {
+            startActivity(i);
+        } catch (RuntimeException e) {
+            say("Не удалось открыть настройки: " + e.getMessage());
+        }
+    }
+
     /** A notice card (no timetable for this year, exact alarms not allowed), with an optional button. */
     private void notice(LinearLayout col, String s, String button, View.OnClickListener on) {
+        notice(col, s, button, on, null, null);
+    }
+
+    /** The same with a second, grey button to the right of the first ("Готово"). */
+    private void notice(LinearLayout col, String s, String button, View.OnClickListener on, String button2, View.OnClickListener on2) {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -227,12 +279,21 @@ public final class MainActivity extends Activity {
         TextView t = text(s, 16, tx, false);
         t.setLineSpacing(0, 1.15f);
         c.addView(t);
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
         if (button != null) {
             TextView btn = text(button, 18, green, true);
-            btn.setPadding(0, dp(10), dp(10), dp(2));
+            btn.setPadding(0, dp(10), dp(button2 != null ? 32 : 10), dp(2));
             btn.setOnClickListener(on);
-            c.addView(btn, wrap());
+            buttons.addView(btn, wrap());
         }
+        if (button2 != null) {
+            TextView btn = text(button2, 18, tx2, true);
+            btn.setPadding(0, dp(10), dp(10), dp(2));
+            btn.setOnClickListener(on2);
+            buttons.addView(btn, wrap());
+        }
+        if (button != null || button2 != null) c.addView(buttons, wrap());
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         p.topMargin = dp(16);
         col.addView(c, p);
