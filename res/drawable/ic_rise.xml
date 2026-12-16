@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- sunrise (24x24, white lines; from the redesign mockup) -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#4DFFFFFF" android:pathData="M7.2 18.5a4.8 4.8 0 0 1 9.6 0z" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M3 18.5h18M7.2 18.5a4.8 4.8 0 0 1 9.6 0M4.4 13.4l1.7 1M19.6 13.4l-1.7 1M12 10.4V3.6M9.3 6.3L12 3.6l2.7 2.7" />
-</vector>
